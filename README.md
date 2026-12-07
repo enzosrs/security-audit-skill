@@ -11,8 +11,28 @@
 
 ---
 
+## 1-Click Install (`npx`)
+
+> **Instant skill install** via `npx`, or run the **1-Click Full Setup** right below to also auto-install **REA + Semgrep + Trivy + Gitleaks + OSV-Scanner + Chrome DevTools MCP**.
+
+```bash
+# 1-Click Skill Install (Global — All Detected AI Agents)
+npx -y skills add enzosrs/security-audit-skill -g -y
+
+# Or install into the current project workspace only
+npx -y skills add enzosrs/security-audit-skill -y
+```
+
+**1-Click Full Windows Setup (Skill + REA + Security Scanners + MCPs):**
+```powershell
+git clone --depth 1 https://github.com/enzosrs/security-audit-skill.git "$env:TEMP\security-audit-skill"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\security-audit-skill\scripts\setup.ps1"
+```
+
+---
+
 ## Table of Contents
 
+- [1-Click Install (`npx`)](#1-click-install-npx)
 - [Why Use Security Audit Engineer?](#why-use-security-audit-engineer)
 - [How It Works (4-Phase AppSec Pipeline)](#how-it-works-4-phase-appsec-pipeline)
 - [Supported AI Agents](#supported-ai-agents)
