@@ -109,7 +109,22 @@ git clone https://github.com/enzosrs/security-audit-skill.git ~/.agents/skills/s
 
 ## Complete Setup Guide (REA + SAST + MCP)
 
-Works immediately on source code, and unlocks full **compiled JS bundle auditing, live browser inspection, SAST taint scanning, secret hunting, and CVE checks** when you complete Steps 1–4 below.
+Works immediately on source code, and unlocks full **compiled JS bundle auditing, live browser inspection, SAST taint scanning, secret hunting, and CVE checks** when you complete setup below.
+
+### Automated One-Command Windows Setup (`setup.ps1`)
+
+Want everything installed and registered automatically? Clone the repo and run `setup.ps1`—it installs the skill to `~/.agents/skills` (and detected agents), installs **Trivy, Gitleaks, OSV-Scanner, uv, and Semgrep**, configures **REA + Semgrep + Chrome DevTools MCPs** (backing up `mcp_config.json`), and verifies all tools:
+
+```powershell
+git clone https://github.com/enzosrs/security-audit-skill.git
+cd security-audit-skill
+powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+```
+*(Optional flags: `-DryRun`, `-SkipRea`, `-SkipTools`, `-AllClients`.)*
+
+---
+
+### Manual Step-by-Step Setup
 
 ### Step 1: Set Up REA (`rea-agents`) for Bundle, Runtime & Binary Audits
 
@@ -221,6 +236,7 @@ security-audit-engineer/
 ├── LICENSE                                      # MIT License
 ├── .gitignore
 ├── scripts/
+│   ├── setup.ps1                                # Automated skill + scanners + REA + MCP installer
 │   └── verify-tools.ps1                         # Cross-tool CLI + REA health preflight script
 └── references/
     ├── audit-checklist.md                       # Full-stack OWASP Top 10, API, Auth, DB, Cloud, Payments
