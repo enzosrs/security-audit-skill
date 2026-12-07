@@ -35,6 +35,7 @@ git clone --depth 1 https://github.com/enzosrs/security-audit-skill.git "$env:TE
 - [1-Click Install (`npx`)](#1-click-install-npx)
 - [Why Use Security Audit Engineer?](#why-use-security-audit-engineer)
 - [How It Works (4-Phase AppSec Pipeline)](#how-it-works-4-phase-appsec-pipeline)
+- [What Can This Skill Do?](#what-can-this-skill-do)
 - [Supported AI Agents](#supported-ai-agents)
 - [What This Skill Covers](#what-this-skill-covers)
 - [Quick Start & Installation (`add-skill`)](#quick-start-and-installation-add-skill)
@@ -42,7 +43,6 @@ git clone --depth 1 https://github.com/enzosrs/security-audit-skill.git "$env:TE
 - [Usage Guide & Prompt Cookbook](#usage-guide-and-prompt-cookbook)
 - [Frequently Asked Questions (FAQ)](#frequently-asked-questions-faq)
 - [Repository Structure](#repository-structure)
-- [SEO Keywords & GitHub Topics](#seo-keywords-and-github-topics)
 - [Contributing, Community & License](#contributing-community-and-license)
 
 ---
@@ -77,6 +77,24 @@ Phase 3: Root-Cause Remediation (Preserve Contracts, Fix Entire Bug Class)
 Phase 4: Before/After Automated Security Verification & Scope-Matched Report
          Assert exploit fails after patch; output CVSS 4.0 / CWE or concise PoC proof
 ```
+
+### How It Activates & Operates Inside Your Agent
+1. **Evidence-Only Gate:** When asked to audit code, APIs, auth, payments, or LLM endpoints, the skill loads `SKILL.md` and forbids unverified claims—every finding must be backed by actual source paths, line numbers, or reproducible PoC output.
+2. **Automated Scanner + Bundle Routing:** Combines `semgrep` MCP (SAST taint), `gitleaks` (secrets), `trivy` / `osv-scanner` (CVEs), `chrome-devtools-mcp` (headers/CSP/cookies), and `rea` (compiled JS bundles & runtime capture).
+3. **Safe Dual-Environment Execution:** Destructive or state-mutating PoCs run strictly on local/staging test accounts; production verification stays strictly non-destructive.
+
+---
+
+## What Can This Skill Do?
+
+| Security Task | Concrete Deliverables You Get |
+| :--- | :--- |
+| **Full-Stack Source & API Audit** | Threat model (`STRIDE`/`PASTA`) + file-by-file trace catching **IDOR/BOLA, BFLA, Auth/JWT flaws, Mass Assignment, SQLi/NoSQLi, XSS, CSRF, SSRF, Open Redirect, Path Traversal**. |
+| **Payment & Race Condition Auditing** | Concurrency stress scripts testing TOCTOU double-spend/coupons, webhook HMAC & replay checks, and atomic PostgreSQL/ledger fixes. |
+| **AI / LLM & RAG Endpoint Security** | Audits against **OWASP LLM Top 10**: direct & indirect RAG prompt injection, tenant ACL vector leaks, unsafe tool-call SSRF, output XSS, and token-cost DoS. |
+| **Live Headers, CSP & Bundle Inspection** | Inspects `CSP`, `HSTS`, `HttpOnly`/`SameSite` cookies, CORS origin reflection, exposed source maps, and compiled client JS secrets via DevTools + REA. |
+| **Code-Level Root-Cause Remediation** | Writes actual parameterized queries, centralized server-side ownership checks, `zod` boundary validation, and nonce CSP—not band-aid regexes. |
+| **Before/After Regression Tests & CVSS 4.0** | Automated tests (`401`/`403`/`400`) proving vulnerabilities fail before and pass after fix, with `CVSS 4.0` + `CWE` reports (or concise mode for quick fixes). |
 
 ---
 
@@ -267,17 +285,6 @@ security-audit-engineer/
     ├── methodologies-tools-reporting.md         # STRIDE/PASTA/LINDDUN, tool routing & CVSS 4.0 reports
     ├── remediation-patterns.md                  # Atomic transactions, SSRF, CSP, authz & webhook patterns
     └── web-api-vuln-playbook.md                 # Injection, SSRF, Smuggling, TOCTOU & OWASP LLM Top 10
-```
-
----
-
-## SEO Keywords & GitHub Topics
-
-```text
-security-audit, application-security, appsec, penetration-testing, owasp-top-10,
-owasp-api-security, owasp-llm-top-10, stride-threat-modeling, cvss-4, semgrep, trivy,
-gitleaks, osv-scanner, rea-agents, vulnerability-remediation, devsecops, agent-skill,
-claude-code-skill, antigravity-skill, cursor-skill, skills-sh
 ```
 
 ---
