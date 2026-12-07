@@ -130,20 +130,24 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 
 `security-audit-engineer` integrates with **REA** (`rea-agents`) to extract production JS endpoints, compare live bundles against source, inspect Electron fuses, and audit packaged apps. *(Configure `rea-agents` locally inside your environment—you do not need to publish REA as a separate repository.)*
 
-1. **Install Node.js `v20+`** (and Java 21+ JDK only if analyzing Android APK/JEB artifacts).
-2. **Preview & run REA setup:**
+1. **Install Node.js `v22+` / `v24+`** (and Java 21+ JDK only if analyzing Android APK/JEB artifacts).
+2. **Install `rea-agents` globally (adds permanent `rea` CLI & prevents temporary cache drift):**
+   ```bash
+   npm install -g rea-agents@latest
+   ```
+3. **Preview & run REA setup:**
    ```bash
    # Preview config & skill registration safely first
-   npx -y rea-agents@latest setup --dry-run --json
+   rea setup --dry-run --json
 
    # Apply setup for your client (antigravity, claude-code, codex, cursor)
-   npx -y rea-agents@latest setup --yes
+   rea setup --yes
    ```
-3. **Verify REA MCP health:**
+4. **Verify REA MCP health:**
    ```bash
-   npx -y rea-agents@latest doctor --client antigravity --json
+   rea doctor --client antigravity --json
    ```
-4. **Zero-MCP CLI Fallback (if you skip MCP registration):**
+5. **Zero-MCP CLI Fallback (if you skip MCP registration):**
    ```bash
    npx -y rea-agents@7.0.0 analyze-javascript-application /absolute/path/to/app --json
    ```

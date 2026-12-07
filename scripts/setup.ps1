@@ -20,8 +20,9 @@ $SkillName = "security-audit-engineer"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 
 $nodeDir = Join-Path $env:LOCALAPPDATA "Programs\nodejs"
+$npmBin  = Join-Path $env:APPDATA "npm"
 $localBin = Join-Path $env:USERPROFILE ".local\bin"
-$env:PATH = "$localBin;$nodeDir;" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+$env:PATH = "$localBin;$npmBin;$nodeDir;" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 
 function Copy-CleanSkill {
     param([string]$Source, [string]$Dest)
@@ -78,7 +79,7 @@ if (-not $SkipTools) {
     Ensure-WingetPackage -CommandName "uv"          -WingetId "astral-sh.uv"
 
     # Refresh PATH after potential installs
-    $env:PATH = "$localBin;$nodeDir;" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+    $env:PATH = "$localBin;$npmBin;$nodeDir;" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 
     if (-not (Get-Command semgrep -ErrorAction SilentlyContinue)) {
         if (Get-Command uv -ErrorAction SilentlyContinue) {
@@ -93,7 +94,30 @@ if (-not $SkipTools) {
         Write-Host "  [OK] semgrep already installed" -ForegroundColor Green
     }
 
-    Write-Host "`n=== 3. Registering MCP Servers (Antigravity) ===" -ForegroundColor Cyan
+    if (-not $SkipRea) {
+        Write-Host "`n=== 3. Installing & Configuring REA (rea-agents) ===" -ForegroundColor Cyan
+        if (-not (Get-Command rea -ErrorAction SilentlyContinue)) {
+            if (Get-Command npm -ErrorAction SilentlyContinue) {
+                if ($DryRun) {
+                    Write-Host "  [DRY-RUN] Would run: npm install -g rea-agents@latest && rea setup --yes" -ForegroundColor Yellow
+                } else {
+                    Write-Host "  Installing rea-agents globally via npm..." -ForegroundColor Cyan
+                    npm install -g rea-agents@latest
+                    $env:PATH = "$npmBin;$env:PATH"
+                }
+            } else {
+                Write-Host "  [WARN] npm not found; skipping rea-agents install." -ForegroundColor Yellow
+            }
+        } else {
+            Write-Host "  [OK] rea CLI already installed" -ForegroundColor Green
+        }
+
+        if (-not $DryRun -and (Get-Command rea -ErrorAction SilentlyContinue)) {
+            rea setup --yes
+        }
+    }
+
+    Write-Host "`n=== 4. Registering MCP Servers (Antigravity) ===" -ForegroundColor Cyan
     $mcpPath = Join-Path $env:USERPROFILE ".gemini\config\mcp_config.json"
     if (-not $DryRun) {
         New-Item -ItemType Directory -Force -Path (Split-Path $mcpPath -Parent) | Out-Null
@@ -129,13 +153,8 @@ if (-not $SkipTools) {
         if ($changed) {
             $cfg | ConvertTo-Json -Depth 10 | Set-Content -Path $mcpPath -Encoding UTF8
         }
-
-        if (-not $SkipRea -and (Get-Command npx -ErrorAction SilentlyContinue)) {
-            Write-Host "`n=== 4. Running REA Setup ===" -ForegroundColor Cyan
-            npx -y rea-agents@latest setup --yes
-        }
     } else {
-        Write-Host "  [DRY-RUN] Would merge semgrep, chrome-devtools-mcp, and rea into $mcpPath" -ForegroundColor Yellow
+        Write-Host "  [DRY-RUN] Would merge semgrep, chrome-devtools-mcp (and rea if needed) into $mcpPath" -ForegroundColor Yellow
     }
 
     Write-Host "`n=== 5. Verifying Tools ===" -ForegroundColor Cyan

@@ -2,10 +2,11 @@
 $ErrorActionPreference = "Continue"
 
 $nodeDir = Join-Path $env:LOCALAPPDATA "Programs\nodejs"
+$npmBin = Join-Path $env:APPDATA "npm"
 $localBin = Join-Path $env:USERPROFILE ".local\bin"
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 $machinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
-$env:PATH = "$localBin;$nodeDir;$machinePath;$userPath"
+$env:PATH = "$localBin;$npmBin;$nodeDir;$machinePath;$userPath"
 
 Write-Host "=== 1. CLI Scanners & Runtimes ===" -ForegroundColor Cyan
 @("node", "npm", "git", "trivy", "gitleaks", "osv-scanner", "uv", "semgrep", "rea") | ForEach-Object {
